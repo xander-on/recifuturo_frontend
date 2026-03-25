@@ -5,11 +5,14 @@
 export interface ProductResponse {
   id     : string;
   name   : string;
-  status : string;
+  status : number;
   prices : Price[];
 }
 
 export interface Price {
-  value:       number;
-  unitMeasure: string;
+  unitMeasure : string;
+  valueA      : number;
+  valueB      : number;
+  valueC      : number;
+  valueD      : number;
 }
