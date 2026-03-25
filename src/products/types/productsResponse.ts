@@ -3,12 +3,13 @@
 
 
 export interface ProductResponse {
-    id:     string;
-    name:   string;
-    prices: Price[];
+  id     : string;
+  name   : string;
+  status : string;
+  prices : Price[];
 }
 
 export interface Price {
-    value:       number;
-    unitMeasure: string;
+  value:       number;
+  unitMeasure: string;
 }

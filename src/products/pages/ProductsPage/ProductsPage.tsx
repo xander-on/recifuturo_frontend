@@ -1,13 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ProductEdit } from "@/products/components/ProductEdit";
 import { useGetProducts } from "@/products/hooks/useGetProducts";
 import type { ProductResponse } from "@/products/types/productsResponse";
 import { Pencil } from "lucide-react";
+import { useSearchParams } from "react-router";
 
 export const ProductsPage = () => {
 
   const {data: materials } = useGetProducts();
 
+  const [_, setSearchParams] = useSearchParams();
+  const handleEditClick = (id: string) => setSearchParams({ edit: id });
+  console.log(_);
   return (
     <div>
       {/* <pre>{ JSON.stringify(materials) }</pre> */}
@@ -32,7 +37,10 @@ export const ProductsPage = () => {
                 <TableCell>{`${material.prices[0].value} - ${material.prices[0].unitMeasure}` }</TableCell>
                 <TableCell className="text-right">{material.status}</TableCell>
                 <TableCell className="text-right">
-                  <Button><Pencil /></Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => handleEditClick(material.id)}
+                  ><Pencil /></Button>
                 </TableCell>
               </TableRow>
             ))
@@ -40,6 +48,8 @@ export const ProductsPage = () => {
           
         </TableBody>
       </Table>
+
+      <ProductEdit/>
     </div>
   )
 }
