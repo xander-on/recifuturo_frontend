@@ -26,14 +26,12 @@ export const ProductsPage = () => {
       <Table>
         <TableHeader>
           <TableRow>
-            {/* <TableHead className="w-[100px]">Invoice</TableHead> */}
             <TableHead>Nombre</TableHead>
             <TableHead>Unidad</TableHead>
             <TableHead>Precios A</TableHead>
             <TableHead>Precios B</TableHead>
             <TableHead>Precios C</TableHead>
             <TableHead>Precios D</TableHead>
-
             <TableHead className="text-right">Estado</TableHead>
             <TableHead className="text-right">Acciones</TableHead>
           </TableRow>
