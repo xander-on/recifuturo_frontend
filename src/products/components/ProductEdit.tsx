@@ -83,7 +83,7 @@ export const ProductEdit = () => {
 
 
               {/* Fila 3: Precios en Grid de 4 columnas */}
-              <div className="border-t pt-4">
+              <div className="border-t pt-4 mt-4">
                 <div className="flex my-3">
                   <Label htmlFor="valA" className="w-2/12">Precio A</Label>
                   <Input 
