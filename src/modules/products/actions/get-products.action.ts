@@ -1,4 +1,4 @@
-import type { ProductResponse } from "@/products/types/productsResponse";
+import type { ProductResponse } from "@/modules/products/types/productsResponse";
 import { productsApi } from "../api/products.api"
 
 
