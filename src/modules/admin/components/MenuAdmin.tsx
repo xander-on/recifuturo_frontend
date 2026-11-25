@@ -26,12 +26,15 @@ export const MenuAdmin = () => {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link to="/admin">
-                <Shield />
-                <span>Admin</span>
-              </Link>
-            </SidebarMenuButton>
+            <SidebarMenuButton
+              size="lg"
+              render={
+                <Link to="/admin">
+                  <Shield />
+                  <span>Admin</span>
+                </Link>
+              }
+            />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
@@ -46,13 +49,13 @@ export const MenuAdmin = () => {
                   <SidebarMenuButton
                     tooltip={item.title}
                     isActive={pathname.startsWith(item.url)}
-                    asChild
-                  >
-                    <Link to={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
+                    render={
+                      <Link to={item.url}>
+                        <item.icon />
+                        <span>{item.title}</span>
+                      </Link>
+                    }
+                  />
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
