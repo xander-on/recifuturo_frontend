@@ -1,4 +1,6 @@
-import { DialogDescription, DialogHeader, DialogTitle } from "@shadcn/components/ui/dialog";
+import { DialogHeader, DialogTitle } from "@shadcn/components/ui/dialog";
+import { Input } from "@shadcn/components/ui/input";
+import { Label } from "@shadcn/components/ui/label";
 import type { ProductResponse } from "../types/productsResponse";
 
 interface Props {
@@ -14,32 +16,38 @@ export const ViewProductForm = ({ product }: Props) => {
     <>
       <DialogHeader>
         <DialogTitle>Ver material</DialogTitle>
-        <DialogDescription>Información del material.</DialogDescription>
       </DialogHeader>
-      <div className="grid gap-3 text-sm">
-        <div>
-          <p className="font-heading">Nombre</p>
-          <p>{product.name}</p>
+      <div className="grid gap-4">
+        <div className="grid gap-1 text-sm">
+          <p><span className="font-heading">Nombre:</span> {product.name}</p>
+          <p><span className="font-heading">Estado:</span> {product.isActive ? "Activo" : "Inactivo"}</p>
         </div>
-        <div>
-          <p className="font-heading">Estado</p>
-          <p>{product.isActive ? "Activo" : "Inactivo"}</p>
-        </div>
-        <div>
-          <p className="font-heading">Precios</p>
+        <div className="grid gap-3">
+          <p className="font-heading text-sm">Precios</p>
           {product.prices.length === 0 ? (
-            <p>Sin precios</p>
+            <p className="text-sm">Sin precios</p>
           ) : (
-            <div className="grid gap-2">
-              {product.prices.map((price) => (
-                <div key={price.id} className="rounded-base border-2 border-border p-2">
-                  <p className="font-base">
-                    {price.unitMeasure?.abbreviation ?? price.unitMeasure?.name ?? "Sin unidad"}
-                  </p>
-                  <p>A: {price.valueA ?? "-"} | B: {price.valueB ?? "-"} | C: {price.valueC ?? "-"} | D: {price.valueD ?? "-"}</p>
+            product.prices.map((price) => {
+              const unitLabel = price.unitMeasure?.abbreviation ?? price.unitMeasure?.name ?? "Sin unidad";
+              return (
+                <div key={price.id} className="grid gap-3 rounded-base border-2 border-border p-3">
+                  <p className="text-sm font-heading">{unitLabel}</p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {(["valueA", "valueB", "valueC", "valueD"] as const).map((k, i) => (
+                      <div key={k} className="grid gap-1">
+                        <Label htmlFor={`view-${price.id}-${k}`}>{["A", "B", "C", "D"][i]}</Label>
+                        <Input
+                          id={`view-${price.id}-${k}`}
+                          value={price[k] ?? ""}
+                          placeholder="-"
+                          readOnly
+                        />
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              ))}
-            </div>
+              );
+            })
           )}
         </div>
       </div>

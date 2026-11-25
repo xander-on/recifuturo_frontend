@@ -1,9 +1,8 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 
-export interface CreateProductPriceForm {
-  key: string;
-  unitMeasureId: string;
+export interface CreateProductUnitPriceForm {
+  enabled: boolean;
   valueA: string;
   valueB: string;
   valueC: string;
@@ -12,17 +11,15 @@ export interface CreateProductPriceForm {
 
 interface CreateProductFormState {
   name: string;
-  prices: CreateProductPriceForm[];
+  pricesByUnit: Record<string, CreateProductUnitPriceForm>;
   setName: (name: string) => void;
-  addPrice: () => void;
-  removePrice: (key: string) => void;
-  updatePrice: (key: string, patch: Partial<CreateProductPriceForm>) => void;
+  setUnitEnabled: (unitMeasureId: string, enabled: boolean) => void;
+  updateUnitPrice: (unitMeasureId: string, patch: Partial<Omit<CreateProductUnitPriceForm, "enabled">>) => void;
   reset: () => void;
 }
 
-const newPriceRow = (): CreateProductPriceForm => ({
-  key: crypto.randomUUID(),
-  unitMeasureId: "",
+const emptyUnitPrice = (): CreateProductUnitPriceForm => ({
+  enabled: false,
   valueA: "",
   valueB: "",
   valueC: "",
@@ -31,7 +28,7 @@ const newPriceRow = (): CreateProductPriceForm => ({
 
 const initialState = () => ({
   name: "",
-  prices: [newPriceRow()],
+  pricesByUnit: {} as Record<string, CreateProductUnitPriceForm>,
 });
 
 export const useCreateProductFormStore = create<CreateProductFormState>()(
@@ -39,24 +36,37 @@ export const useCreateProductFormStore = create<CreateProductFormState>()(
     (set) => ({
       ...initialState(),
       setName: (name) => set({ name }, false, "createProduct/setName"),
-      addPrice: () => set((state) => ({ prices: [...state.prices, newPriceRow()] }), false, "createProduct/addPrice"),
-      removePrice: (key) =>
-        set(
-          (state) =>
-            state.prices.length === 1 ? state : { prices: state.prices.filter((p) => p.key !== key) },
-          false,
-          "createProduct/removePrice",
-        ),
-      updatePrice: (key, patch) =>
+      setUnitEnabled: (unitMeasureId, enabled) =>
         set(
           (state) => ({
-            prices: state.prices.map((p) => (p.key === key ? { ...p, ...patch } : p)),
+            pricesByUnit: {
+              ...state.pricesByUnit,
+              [unitMeasureId]: enabled
+                ? { ...(state.pricesByUnit[unitMeasureId] ?? emptyUnitPrice()), enabled: true }
+                : emptyUnitPrice(),
+            },
           }),
           false,
-          "createProduct/updatePrice",
+          "createProduct/setUnitEnabled",
+        ),
+      updateUnitPrice: (unitMeasureId, patch) =>
+        set(
+          (state) => ({
+            pricesByUnit: {
+              ...state.pricesByUnit,
+              [unitMeasureId]: {
+                ...(state.pricesByUnit[unitMeasureId] ?? { ...emptyUnitPrice(), enabled: true }),
+                ...patch,
+              },
+            },
+          }),
+          false,
+          "createProduct/updateUnitPrice",
         ),
       reset: () => set(initialState(), false, "createProduct/reset"),
     }),
     { name: "CreateProductFormStore" },
   ),
 );
+
+export const emptyCreateProductUnitPrice = emptyUnitPrice;
