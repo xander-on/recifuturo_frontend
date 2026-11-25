@@ -1,18 +1,29 @@
-
-
-
-
-export interface ProductResponse {
-  id     : string;
-  name   : string;
-  status : number;
-  prices : Price[];
+export interface UnitMeasureResponse {
+  id: string;
+  name: string;
+  isActive: boolean;
+  abbreviation: string | null;
 }
 
-export interface Price {
-  unitMeasure : string;
-  valueA      : number;
-  valueB      : number;
-  valueC      : number;
-  valueD      : number;
+export interface ProductPriceResponse {
+  id: string;
+  valueA: number | null;
+  valueB: number | null;
+  valueC: number | null;
+  valueD: number | null;
+  unitMeasure: UnitMeasureResponse | null;
+}
+
+export interface ProductResponse {
+  id: string;
+  name: string;
+  isActive: boolean;
+  prices: ProductPriceResponse[];
+}
+
+export interface GetProductsResponse {
+  data: ProductResponse[];
+  page: number;
+  size: number;
+  total: number;
 }

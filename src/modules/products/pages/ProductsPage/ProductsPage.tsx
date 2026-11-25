@@ -1,33 +1,66 @@
 import { Button } from "@shadcn/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@shadcn/components/ui/table";
-import { ProductEdit } from "@/modules/products/components/ProductEdit";
-import { useGetProducts } from "@/modules/products/hooks/useGetProducts";
-import type { ProductResponse } from "@/modules/products/types/productsResponse";
-import { Pencil } from "lucide-react";
+import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import { useSearchParams } from "react-router";
-
-
-const statusConfig: Record<number, { label: string; className: string }> = {
-  0: { label: "Inactivo",  className: "bg-red-100 text-red-700 border-red-200" },
-  1: { label: "Activo",    className: "bg-green-100 text-green-700 border-green-200" },
-  2: { label: "Archivado", className: "bg-gray-100 text-gray-700 border-gray-200" },
-};
+import { ActionsProductModal } from "../../components/ActionsProductModal";
+import { useGetProducts } from "../../hooks/useGetProducts";
+import type { ProductResponse } from "../../types/productsResponse";
 
 export const ProductsPage = () => {
+  const { data } = useGetProducts();
+  const [, setSearchParams] = useSearchParams();
+  const products = data?.data ?? [];
 
-  const {data: materials } = useGetProducts();
+  const openAction = (action: "view" | "edit" | "delete", id: string) => {
+    setSearchParams({ [action]: id });
+  };
 
-  const [_, setSearchParams] = useSearchParams();
-  const handleEditClick = (id: string) => setSearchParams({ edit: id });
-  console.log(_);
   return (
     <div className="container mx-auto">
-      <h1 className="text-2xl font-bold mb-4">Lista de materiales registrados</h1>
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold">Lista de materiales registrados</h1>
+        <Button className="bg-green-300 text-black hover:bg-green-300" onClick={() => setSearchParams({ create: "true" })}>
+          <Plus />
+          Crear material
+        </Button>
+      </div>
       <Table>
-        
+        <TableHeader>
+          <TableRow>
+            <TableHead>Nombre</TableHead>
+            <TableHead>Estado</TableHead>
+            <TableHead>Precios</TableHead>
+            <TableHead className="text-right">Acciones</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {products.map((product: ProductResponse) => (
+            <TableRow key={product.id}>
+              <TableCell>{product.name}</TableCell>
+              <TableCell>
+                <span className={`px-2 py-1 rounded-full text-xs font-medium border ${product.isActive ? "bg-green-100 text-green-700 border-green-200" : "bg-gray-100 text-gray-700 border-gray-200"}`}>
+                  {product.isActive ? "Activo" : "Inactivo"}
+                </span>
+              </TableCell>
+              <TableCell>{product.prices.length}</TableCell>
+              <TableCell>
+                <div className="flex justify-end gap-2">
+                  <Button size="icon-sm" className="bg-blue-500 text-white" onClick={() => openAction("view", product.id)} aria-label="Ver material">
+                    <Eye />
+                  </Button>
+                  <Button size="icon-sm" className="bg-yellow-400 text-black" onClick={() => openAction("edit", product.id)} aria-label="Editar material">
+                    <Pencil />
+                  </Button>
+                  <Button size="icon-sm" variant="destructive" onClick={() => openAction("delete", product.id)} aria-label="Eliminar material">
+                    <Trash2 />
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
       </Table>
-
-      <ProductEdit/>
+      <ActionsProductModal />
     </div>
-  )
-}
+  );
+};

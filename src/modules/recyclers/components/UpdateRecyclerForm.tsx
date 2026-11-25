@@ -26,6 +26,12 @@ const toForm = (recycler: RecyclerResponse): FormState => ({
   gender: String(recycler.gender),
 });
 
+const genderItems = [
+  { value: "0", label: "Desconocido" },
+  { value: "1", label: "Masculino" },
+  { value: "2", label: "Femenino" },
+];
+
 export const UpdateRecyclerForm = ({ recycler, onClose }: Props) => {
   const updateRecycler = useUpdateRecycler();
   const [form, setForm] = useState<FormState>(() =>
@@ -87,6 +93,7 @@ export const UpdateRecyclerForm = ({ recycler, onClose }: Props) => {
         <div className="grid gap-2">
           <Label>Género</Label>
           <Select
+            items={genderItems}
             value={form.gender}
             onValueChange={(value) => {
               if (value) setForm((s) => ({ ...s, gender: value }));
