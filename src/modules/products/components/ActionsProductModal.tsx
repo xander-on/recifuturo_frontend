@@ -30,7 +30,7 @@ export const ActionsProductModal = () => {
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         {action === "create" && <CreateProductForm onClose={onClose} />}
         {action === "view" && <ViewProductForm product={product} />}
-        {action === "edit" && <UpdateProductForm product={product} onClose={onClose} />}
+        {action === "edit" && <UpdateProductForm key={product?.id ?? "edit"} product={product} onClose={onClose} />}
         {action === "delete" && <DeleteProductForm product={product} onClose={onClose} />}
       </DialogContent>
     </Dialog>

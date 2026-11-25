@@ -18,10 +18,13 @@ export const ProductsPage = () => {
   return (
     <div className="container mx-auto">
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">Lista de materiales registrados</h1>
-        <Button className="bg-green-300 text-black hover:bg-green-300" onClick={() => setSearchParams({ create: "true" })}>
+        <h1 className="text-2xl font-bold">Materiales</h1>
+        <Button 
+          className="bg-green-300 text-black hover:bg-green-300" 
+          onClick={() => setSearchParams({ create: "true" })}
+        >
           <Plus />
-          Crear material
+          Crear
         </Button>
       </div>
       <Table>
@@ -38,22 +41,41 @@ export const ProductsPage = () => {
             <TableRow key={product.id}>
               <TableCell>{product.name}</TableCell>
               <TableCell>
-                <span className={`px-2 py-1 rounded-full text-xs font-medium border ${product.isActive ? "bg-green-100 text-green-700 border-green-200" : "bg-gray-100 text-gray-700 border-gray-200"}`}>
+                <span 
+                  className={`px-2 py-1 rounded-full text-xs font-medium border ${product.isActive ? "bg-green-100 text-green-700 border-green-200" : "bg-gray-100 text-gray-700 border-gray-200"}`}>
                   {product.isActive ? "Activo" : "Inactivo"}
                 </span>
               </TableCell>
               <TableCell>{product.prices.length}</TableCell>
               <TableCell>
                 <div className="flex justify-end gap-2">
-                  <Button size="icon-sm" className="bg-blue-500 text-white" onClick={() => openAction("view", product.id)} aria-label="Ver material">
+                  <Button 
+                    size="icon-sm" 
+                    className="bg-blue-500 text-white" 
+                    onClick={() => openAction("view", product.id)} 
+                    aria-label="Ver material"
+                  >
                     <Eye />
                   </Button>
-                  <Button size="icon-sm" className="bg-yellow-400 text-black" onClick={() => openAction("edit", product.id)} aria-label="Editar material">
+
+                  <Button 
+                    size="icon-sm" 
+                    className="bg-yellow-400 text-black" 
+                    onClick={() => openAction("edit", product.id)} 
+                    aria-label="Editar material"
+                  >
                     <Pencil />
                   </Button>
-                  <Button size="icon-sm" variant="destructive" onClick={() => openAction("delete", product.id)} aria-label="Eliminar material">
+
+                  <Button 
+                    size="icon-sm" 
+                    variant="destructive" 
+                    onClick={() => openAction("delete", product.id)} 
+                    aria-label="Eliminar material"
+                  >
                     <Trash2 />
                   </Button>
+
                 </div>
               </TableCell>
             </TableRow>
