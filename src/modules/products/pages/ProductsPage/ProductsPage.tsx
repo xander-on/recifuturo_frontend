@@ -3,13 +3,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { ActionsProductModal } from "../../components/ActionsProductModal";
-import { useGetProducts } from "../../hooks/useGetProducts";
-import type { ProductResponse } from "../../types/productsResponse";
+import type { ProductResponse } from "../../types/product.response";
+import { useProducts } from "../../hooks/useProducts";
 
 export const ProductsPage = () => {
-  const { data } = useGetProducts();
-  const [, setSearchParams] = useSearchParams();
-  const products = data?.data ?? [];
+
+  const { getProductsQuery } = useProducts();
+  const [, setSearchParams]  = useSearchParams();
+  const products = getProductsQuery.data?.data ?? [];
 
   const openAction = (action: "view" | "edit" | "delete", id: string) => {
     setSearchParams({ [action]: id });
@@ -22,7 +23,7 @@ export const ProductsPage = () => {
         <Button 
           className="bg-green-300 text-black hover:bg-green-300" 
           onClick={() => setSearchParams({ create: "true" })}
-        >
+          >
           <Plus />
           Crear
         </Button>

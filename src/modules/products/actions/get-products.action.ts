@@ -1,9 +1,15 @@
 import { backendApi } from "@/config/api/backend-api";
-import type { GetProductsResponse } from "../types/productsResponse";
+import type { GetProductsResponse } from "../types/product.response";
+import { GetProductsMapper } from "../types/product.mapper";
 
 export const getProductsAction = async () => {
+
   const { data } = await backendApi.get<GetProductsResponse>("/products", {
-    params: { page: 1, size: 100 },
+    params: {
+      page: 1, 
+      size: 20 
+    },
   });
-  return data;
+
+  return GetProductsMapper.toDomain(data);  
 };

@@ -4,7 +4,7 @@ import { DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle
 import { Input } from "@shadcn/components/ui/input";
 import { Label } from "@shadcn/components/ui/label";
 import { Switch } from "@shadcn/components/ui/switch";
-import { useGetUnitMeasures } from "@/modules/unit-measures/hooks/useGetUnitMeasures";
+import { useGetUnitMeasures } from "@/modules/unit-measures/hooks/useUnitMeasures";
 import { useCreateProduct } from "../hooks/useCreateProduct";
 import {
   emptyCreateProductUnitPrice,
@@ -23,12 +23,12 @@ export const CreateProductForm = ({ onClose }: Props) => {
   const createProduct = useCreateProduct();
   const { data: unitMeasures } = useGetUnitMeasures();
 
-  const name = useCreateProductFormStore((s) => s.name);
-  const pricesByUnit = useCreateProductFormStore((s) => s.pricesByUnit);
-  const setName = useCreateProductFormStore((s) => s.setName);
-  const setUnitEnabled = useCreateProductFormStore((s) => s.setUnitEnabled);
+  const name            = useCreateProductFormStore((s) => s.name);
+  const pricesByUnit    = useCreateProductFormStore((s) => s.pricesByUnit);
+  const setName         = useCreateProductFormStore((s) => s.setName);
+  const setUnitEnabled  = useCreateProductFormStore((s) => s.setUnitEnabled);
   const updateUnitPrice = useCreateProductFormStore((s) => s.updateUnitPrice);
-  const reset = useCreateProductFormStore((s) => s.reset);
+  const reset           = useCreateProductFormStore((s) => s.reset);
 
   useEffect(() => reset, [reset]);
 

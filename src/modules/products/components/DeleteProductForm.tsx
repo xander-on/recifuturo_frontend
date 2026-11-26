@@ -1,7 +1,7 @@
 import { Button } from "@shadcn/components/ui/button";
 import { DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@shadcn/components/ui/dialog";
 import { useDeleteProduct } from "../hooks/useDeleteProduct";
-import type { ProductResponse } from "../types/productsResponse";
+import type { ProductResponse } from "../types/product.response";
 
 interface Props {
   product?: ProductResponse;
