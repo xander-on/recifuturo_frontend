@@ -3,7 +3,6 @@ import { devtools } from "zustand/middleware";
 
 interface PriceForm {
   unitId: string;
-  enabled: boolean;
   valueA: string;
   valueB: string;
   valueC: string;
@@ -13,7 +12,6 @@ interface PriceForm {
 interface CreateProductForm {
   name: string;
   prices: PriceForm[];
-  unitActives: string[]
 }
 
 type PriceValueField = "valueA" | "valueB" | "valueC" | "valueD";
@@ -29,12 +27,10 @@ interface CreateProductStore extends CreateProductForm{
 const form:CreateProductForm = {
   name: '',
   prices: [],
-  unitActives: []
 }
 
 const emptyPrice = (unitId: string): PriceForm => ({
   unitId, 
-  enabled: false, 
   valueA: "", 
   valueB: "", 
   valueC: "", 
@@ -42,34 +38,20 @@ const emptyPrice = (unitId: string): PriceForm => ({
 });
 
 
-
 export const useCreateProductFormStore = create<CreateProductStore>()(
   devtools(
     (set) => ({
       ...form,
-      setName: (name) => set({ name }, false, "createProduct/setName"),
+      setName: (name) => set({ name }, false, "setName"),
       
       setUnitActives: (unitId: string, active: boolean) =>
         set(
-          (s) => {
-            const isActive = s.unitActives.includes(unitId);
-
-            if (active && !isActive) {
-              return {
-                unitActives: [...s.unitActives, unitId],
-                prices: [...s.prices, emptyPrice(unitId)],
-              };
-            }
-
-            if (!active && isActive) {
-              return {
-                unitActives: s.unitActives.filter((id) => id !== unitId),
-                prices: s.prices.filter((p) => p.unitId !== unitId),
-              };
-            }
-
-            return s;
-          },
+          (s) => ({
+              prices: active 
+                ? [...s.prices, emptyPrice(unitId)]
+                : s.prices.filter((p) => p.unitId !== unitId) ?? [],
+            })
+          ,
           false,
           "setUnitActives",
         ),
@@ -84,10 +66,10 @@ export const useCreateProductFormStore = create<CreateProductStore>()(
           ),
         }),
         false,
-        "createProduct/setPriceValue",
+        "setPriceValue",
       ),
 
-      reset: () => set(form, false, "createProduct/reset"),
+      reset: () => set(form, false, "reset"),
     })
   ),
 );

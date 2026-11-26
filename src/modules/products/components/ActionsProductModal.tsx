@@ -1,30 +1,34 @@
 import { Dialog, DialogContent } from "@shadcn/components/ui/dialog";
-import { useSearchParams } from "react-router";
 import { CreateProductForm } from "./CreateProductForm";
 import { DeleteProductForm } from "./DeleteProductForm";
 import { UpdateProductForm } from "./UpdateProductForm";
 import { ViewProductForm } from "./ViewProductForm";
+import { useSearchParams } from "react-router";
+import { useCreateProductFormStore } from "../stores/useCreateProductFormStore";
 
 const ACTIONS = ["view", "create", "edit", "delete"] as const;
-type Action = (typeof ACTIONS)[number];
 
 export const ActionsProductModal = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const action = ACTIONS.find((key) => searchParams.has(key));
 
-  const action = ACTIONS.find((key) => searchParams.has(key)) as Action | undefined;
+  const resetCreate = useCreateProductFormStore((s) => s.reset);
+
+  const onOpenChange = (isOpen:boolean) => {
+    if (isOpen) return;
+    if (action === "create") resetCreate();
+    const params = new URLSearchParams(searchParams);
+    params.delete(action ?? "");
+    setSearchParams(params);
+  }
+
   if (!action) return null;
 
-  const id = searchParams.get(action);
-  // const product = action === "create" ? undefined : data?.data.find((p) => p.id === id);
-
-  const onClose = () => {
-    const params = new URLSearchParams(searchParams);
-    params.delete(action);
-    setSearchParams(params);
-  };
-
   return (
-    <Dialog open={Boolean(action)} onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog 
+      open={Boolean(action)} 
+      onOpenChange={onOpenChange}
+    >
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         {action === "create" && <CreateProductForm  />}
         {action === "view"   && <ViewProductForm />}

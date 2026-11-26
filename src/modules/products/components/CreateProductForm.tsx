@@ -2,22 +2,27 @@ import { Button } from "@shadcn/components/ui/button";
 import { DialogClose, DialogFooter, DialogHeader, DialogTitle } from "@shadcn/components/ui/dialog";
 import { Input } from "@shadcn/components/ui/input";
 import { Label } from "@shadcn/components/ui/label";
-import { useCreateProduct } from "../hooks/useCreateProduct";
 import { useCreateProductFormStore} from "../stores/useCreateProductFormStore";
 import { useUnitMeasures } from "@/modules/unit-measures/hooks/useUnitMeasures";
-import { Switch } from "@/libraries/shadcn/components/ui";
+import { Switch, toast } from "@/libraries/shadcn/components/ui";
+import { useProducts } from "../hooks/useProducts";
+import type { CreateProductPriceRequest } from "../actions/create-product.action";
+import { useSearchParams } from "react-router";
+import { isAxiosError } from "axios";
 
 
 export const CreateProductForm = () => {
-  const createProduct = useCreateProduct();
-  const { getUnitQuery } = useUnitMeasures();
 
-  const name           = useCreateProductFormStore((s) => s.name);
-  const setUnitActives = useCreateProductFormStore((s) => s.setUnitActives);
-  const unitActives    = useCreateProductFormStore((s) => s.unitActives);
-  const prices         = useCreateProductFormStore((s) => s.prices);
-  const setName        = useCreateProductFormStore((s) => s.setName);
-  const setPriceValue  = useCreateProductFormStore((s) => s.setPriceValue);
+  const { createProductMutation } = useProducts();
+  const { getUnitQuery } = useUnitMeasures();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const name           = useCreateProductFormStore(s => s.name);
+  const setUnitActives = useCreateProductFormStore(s => s.setUnitActives);
+  const prices         = useCreateProductFormStore(s => s.prices);
+  const setName        = useCreateProductFormStore(s => s.setName);
+  const setPriceValue  = useCreateProductFormStore(s => s.setPriceValue);
+  const reset          = useCreateProductFormStore(s => s.reset)
 
   const unitMeasures = getUnitQuery.data ?? [];
   const unitOptions = (unitMeasures).filter((u) => u.isActive);
@@ -29,12 +34,64 @@ export const CreateProductForm = () => {
       [p.valueA, p.valueB, p.valueC, p.valueD].some((v) => v.trim() !== ""),
     );
 
-  const canSubmit = hasName && hasMinPrice && !createProduct.isPending;
+  const canSubmit = hasName && hasMinPrice && !createProductMutation.isPending;
+
+  const toOptionalNumber = (value: string): number | undefined => {
+    const v = value.trim();
+    if (v === "") return undefined;
+    const n = Number(v);
+    return Number.isNaN(n) 
+      ? undefined 
+      : n;
+};
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('submit')
+
+    const payload = {
+      name: name.trim(),
+      prices: prices.map((p) => {
+        const price:CreateProductPriceRequest = { unitMeasureId: p.unitId };
+
+        const a = toOptionalNumber(p.valueA);
+        const b = toOptionalNumber(p.valueB);
+        const c = toOptionalNumber(p.valueC);
+        const d = toOptionalNumber(p.valueD);
+
+        if (a !== undefined) price.valueA = a;
+        if (b !== undefined) price.valueB = b;
+        if (c !== undefined) price.valueC = c;
+        if (d !== undefined) price.valueD = d;
+
+        return price;
+      }),
+    }
+    createProductMutation.mutate(payload,{
+      onSuccess: () => {
+        toast.add({ title: "Material creado", type: "success" });
+        onClose();
+      },
+      onError: (error) => {
+        const details = isAxiosError<{ details?: string[] }>(error) &&
+        Array.isArray(error.response?.data?.details)
+          ? error.response.data.details.join(", ")
+          : undefined;
+        toast.add({ 
+          title: "Error al crear material",
+          description: details ?? "Ocurrió un error inesperado.",
+          type: "error",
+        });
+      },
+
+    });
   };
+
+
+  const onClose = () => {
+    const params = new URLSearchParams(searchParams);
+    params.delete("create");
+    setSearchParams(params);
+};
 
   return (
     <>
@@ -60,9 +117,9 @@ export const CreateProductForm = () => {
 
           {
             unitOptions.map((unit) => {
-              const label = unit.abbreviation ?? unit.name;
-              const isActive = unitActives.includes(unit.id);
-              const price = prices.find((p) => p.unitId === unit.id);
+              const label    = unit.abbreviation ?? unit.name;
+              const isActive = prices.some(p => p.unitId === unit.id);
+              const price    = prices.find(p => p.unitId === unit.id);
 
               return (
                 <div 
@@ -108,9 +165,17 @@ export const CreateProductForm = () => {
         </div>
 
         <DialogFooter>
-          <DialogClose render={<Button type="button" variant="neutral" />}>Cancelar</DialogClose>
+          <DialogClose 
+            render={
+              <Button 
+                type="button" 
+                variant="neutral" 
+                onClick={reset}
+              />
+            }
+          >Cancelar</DialogClose>
           <Button type="submit" disabled={!canSubmit}>
-            {createProduct.isPending ? "Creando..." : "Crear"}
+            {createProductMutation.isPending ? "Creando..." : "Crear"}
           </Button>
         </DialogFooter>
       </form>

@@ -1,6 +1,7 @@
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery } from "@tanstack/react-query"
 import { searchProductAction, type FilterSearchProducts } from "../actions/search-products.action";
 import { getProductsAction } from "../actions/get-products.action";
+import { createProductAction } from "../actions/create-product.action";
 
 
 const staleTime = 1000*60*5
@@ -18,9 +19,17 @@ export const useProducts = (filters:FilterSearchProducts = {}) =>{
     queryFn: ()=> searchProductAction(filters),
     staleTime
   });
+  
+
+  const createProductMutation =  useMutation({
+    mutationFn: createProductAction,
+    onSuccess: () => getProductsQuery.refetch(),
+  });
+
 
   return {
     getProductsQuery,
-    searchProductQuery
+    searchProductQuery,
+    createProductMutation
   }
 }
