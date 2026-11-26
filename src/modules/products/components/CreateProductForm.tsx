@@ -76,6 +76,7 @@ export const CreateProductForm = () => {
         Array.isArray(error.response?.data?.details)
           ? error.response.data.details.join(", ")
           : undefined;
+          
         toast.add({ 
           title: "Error al crear material",
           description: details ?? "Ocurrió un error inesperado.",
@@ -91,7 +92,7 @@ export const CreateProductForm = () => {
     const params = new URLSearchParams(searchParams);
     params.delete("create");
     setSearchParams(params);
-};
+  };
 
   return (
     <>

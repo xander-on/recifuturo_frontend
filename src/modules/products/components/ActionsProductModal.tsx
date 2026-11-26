@@ -33,7 +33,7 @@ export const ActionsProductModal = () => {
         {action === "create" && <CreateProductForm  />}
         {action === "view"   && <ViewProductForm />}
         {action === "edit"   && <UpdateProductForm />}
-        {/* {action === "delete" && <DeleteProductForm />} */}
+        {action === "delete" && <DeleteProductForm />}
       </DialogContent>
     </Dialog>
   );

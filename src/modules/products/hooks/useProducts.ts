@@ -2,9 +2,9 @@ import { useMutation, useQuery } from "@tanstack/react-query"
 import { searchProductAction, type FilterSearchProducts } from "../actions/search-products.action";
 import { getProductsAction } from "../actions/get-products.action";
 import { createProductAction } from "../actions/create-product.action";
+import { deleteProductAction } from "../actions/delete-product.action";
 
-
-const staleTime = 1000*60*5
+const staleTime = 1000*60*5;
 
 export const useProducts = (filters:FilterSearchProducts = {}) =>{
 
@@ -20,16 +20,20 @@ export const useProducts = (filters:FilterSearchProducts = {}) =>{
     staleTime
   });
   
-
   const createProductMutation =  useMutation({
     mutationFn: createProductAction,
     onSuccess: () => getProductsQuery.refetch(),
   });
 
+  const deleteProductMutation = useMutation({
+    mutationFn: deleteProductAction,
+    onSuccess: () => getProductsQuery.refetch(),
+  });
 
   return {
     getProductsQuery,
     searchProductQuery,
-    createProductMutation
+    createProductMutation,
+    deleteProductMutation
   }
 }
