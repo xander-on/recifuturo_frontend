@@ -1,9 +1,8 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
-import type { ProductResponse } from "../types/product.response";
 
 
-export interface Price {
+interface Price {
   existingPriceId?: string;
   enabled: boolean;
   locked: boolean;
@@ -13,22 +12,15 @@ export interface Price {
   valueD: string;
 }
 
-interface UpdateMaterialForm {
+interface UpdateProductForm {
   productId : string | null;
   name      : string;
   isActive  : boolean;
   prices    : Price[];
 }
 
-const form:UpdateMaterialForm = {
-  productId: null,
-  name : '',
-  prices: [],
-  isActive: false
-}
 
-
-interface UpdateMaterialStore extends UpdateMaterialForm{
+interface UpdateProductStore extends UpdateProductForm{
   setName         : (name: string) => void;
   setIsActive     : (isActive: boolean) => void;
   // setUnitEnabled  : (unitId: string, enabled: boolean) => void;
@@ -37,7 +29,15 @@ interface UpdateMaterialStore extends UpdateMaterialForm{
 }
 
 
-export const useUpdateMaterialStore = create<UpdateMaterialStore>()(
+const form:UpdateProductForm = {
+  productId: null,
+  name : '',
+  prices: [],
+  isActive: false
+}
+
+
+export const useUpdateProductStore = create<UpdateProductStore>()(
   devtools(
     (set) => ({
       ...form,

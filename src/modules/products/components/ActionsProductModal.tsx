@@ -1,6 +1,6 @@
 import { Dialog, DialogContent } from "@shadcn/components/ui/dialog";
 import { useSearchParams } from "react-router";
-// import { CreateProductForm } from "./CreateProductForm";
+import { CreateProductForm } from "./CreateProductForm";
 import { DeleteProductForm } from "./DeleteProductForm";
 import { UpdateProductForm } from "./UpdateProductForm";
 import { ViewProductForm } from "./ViewProductForm";
@@ -26,7 +26,7 @@ export const ActionsProductModal = () => {
   return (
     <Dialog open={Boolean(action)} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
-        {/* {action === "create" && <CreateProductForm  />} */}
+        {action === "create" && <CreateProductForm  />}
         {action === "view"   && <ViewProductForm />}
         {action === "edit"   && <UpdateProductForm />}
         {/* {action === "delete" && <DeleteProductForm />} */}
