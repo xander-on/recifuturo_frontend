@@ -3,10 +3,14 @@ import { Input } from "@shadcn/components/ui/input";
 import { Label } from "@shadcn/components/ui/label";
 import { useProducts } from "../hooks/useProducts";
 import type { ProductPriceResponse } from "../types/product.response";
+import { useSearchParams } from "react-router";
 
 export const ViewProductForm = () => {
+  
+  const [searchParams, setSearchParams] = useSearchParams();
+  const productId = searchParams.get('view');
 
-  const {searchProductQuery} = useProducts();
+  const { searchProductQuery } = useProducts({id:productId ?? ""});
   const product = searchProductQuery.data
 
   if(!product)
@@ -25,13 +29,13 @@ export const ViewProductForm = () => {
         <div className="grid gap-3">
           <p className="font-heading text-sm">Precios</p>
           {
-          product.prices.length === 0 
-            ? <p className="text-sm">Sin precios</p>
-            : (product.prices.map((price) => 
-              <PriceForUnit 
-                key={price.id} 
-                price={price}
-              />))
+            product.prices.length === 0 
+              ? <p className="text-sm">Sin precios</p>
+              : product.prices.map((price) => 
+                <PriceForUnit 
+                  key={price.id} 
+                  price={price}
+                />)
           }
         </div>
       </div>
