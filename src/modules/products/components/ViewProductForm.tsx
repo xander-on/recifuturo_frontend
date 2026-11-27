@@ -5,6 +5,12 @@ import { useProducts } from "../hooks/useProducts";
 import type { ProductPriceResponse } from "../types/product.response";
 import { useSearchParams } from "react-router";
 
+const PRICE_FIELDS = [
+  { field: "priceLow", label: "Bajo" },
+  { field: "priceNormal", label: "Normal" },
+  { field: "priceHigh", label: "Alto" },
+] as const;
+
 export const ViewProductForm = () => {
   
   const [searchParams] = useSearchParams();
@@ -29,13 +35,9 @@ export const ViewProductForm = () => {
         <div className="grid gap-3">
           <p className="font-heading text-sm">Precios</p>
           {
-            product.prices.length === 0 
-              ? <p className="text-sm">Sin precios</p>
-              : product.prices.map((price) => 
-                <PriceForUnit 
-                  key={price.id} 
-                  price={price}
-                />)
+            product.price
+              ? <PriceForUnit price={product.price} />
+              : <p className="text-sm">Sin precios</p>
           }
         </div>
       </div>
@@ -54,13 +56,13 @@ export const PriceForUnit = ({price}:{price:ProductPriceResponse}) => {
   return (
     <div key={price.id} className="grid gap-3 rounded-base border-2 border-border p-3">
       <p className="text-sm font-heading">{unitLabel}</p>
-      <div className="grid grid-cols-4 gap-2">
-        {(["valueA", "valueB", "valueC", "valueD"] as const).map((k, i) => (
-          <div key={k} className="grid gap-1">
-            <Label htmlFor={`view-${price.id}-${k}`}>{["A", "B", "C", "D"][i]}</Label>
+      <div className="grid grid-cols-3 gap-2">
+        {PRICE_FIELDS.map(({ field, label }) => (
+          <div key={field} className="grid gap-1">
+            <Label htmlFor={`view-${price.id}-${field}`}>{label}</Label>
             <Input
-              id={`view-${price.id}-${k}`}
-              value={price[k] ?? ""}
+              id={`view-${price.id}-${field}`}
+              value={price[field] ?? ""}
               placeholder="-"
               readOnly
             />

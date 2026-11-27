@@ -85,10 +85,10 @@ export const UpdateProductForm = () => {
                   /> */}
                 </div>
                 {/* {price.enabled && (
-                  <div className="grid grid-cols-4 gap-2">
-                    {(["valueA", "valueB", "valueC", "valueD"] as const).map((k, i) => (
+                  <div className="grid grid-cols-3 gap-2">
+                    {(["priceLow", "priceNormal", "priceHigh"] as const).map((k, i) => (
                       <div key={k} className="grid gap-1">
-                        <Label htmlFor={`edit-${unit.id}-${k}`}>{["A", "B", "C", "D"][i]}</Label>
+                        <Label htmlFor={`edit-${unit.id}-${k}`}>{["Bajo", "Normal", "Alto"][i]}</Label>
                         <Input
                           id={`edit-${unit.id}-${k}`}
                           type="number"

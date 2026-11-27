@@ -6,10 +6,9 @@ interface Price {
   existingPriceId?: string;
   enabled: boolean;
   locked: boolean;
-  valueA: string;
-  valueB: string;
-  valueC: string;
-  valueD: string;
+  priceLow   : string;
+  priceNormal: string;
+  priceHigh  : string;
 }
 
 interface UpdateProductForm {

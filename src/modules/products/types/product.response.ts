@@ -2,10 +2,9 @@ import type { UnitMeasureResponse } from "@/modules/unit-measures/types/unit-mea
 
 export interface ProductPriceResponse {
   id          : string;
-  valueA      : number | null;
-  valueB      : number | null;
-  valueC      : number | null;
-  valueD      : number | null;
+  priceLow    : number | null;
+  priceNormal : number | null;
+  priceHigh   : number | null;
   unitMeasure : UnitMeasureResponse | null;
 }
 
@@ -13,7 +12,7 @@ export interface ProductResponse {
   id       : string;
   name     : string;
   isActive : boolean;
-  prices   : ProductPriceResponse[];
+  price    : ProductPriceResponse;
 }
 
 export interface GetProductsResponse {

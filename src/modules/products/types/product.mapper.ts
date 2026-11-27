@@ -3,14 +3,13 @@ import type { GetProductsResponse, ProductPriceResponse, ProductResponse } from 
 
 export class ProductPriceMapper{
   static toDomain(price:ProductPriceResponse):ProductPrice{
-    const {id, valueA, valueB, valueC, valueD, unitMeasure} = price;
+    const {id, priceLow, priceNormal, priceHigh, unitMeasure} = price;
 
     return{
       id,          
-      valueA,
-      valueB,
-      valueC,
-      valueD,
+      priceLow,
+      priceNormal,
+      priceHigh,
       unitMeasure,
     }
   }
@@ -19,13 +18,13 @@ export class ProductPriceMapper{
 
 export class ProductMapper{
   static toDomain(product:ProductResponse):Product{
-    const {id, name, isActive, prices} = product;
+    const {id, name, isActive, price} = product;
 
     return{
       id,
       name,
       isActive,
-      prices : prices.map(ProductPriceMapper.toDomain)
+      price : ProductPriceMapper.toDomain(price)
     }
   }
 }

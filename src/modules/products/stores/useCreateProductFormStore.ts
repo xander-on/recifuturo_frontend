@@ -2,39 +2,39 @@ import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 
 interface PriceForm {
-  unitId: string;
-  valueA: string;
-  valueB: string;
-  valueC: string;
-  valueD: string;
+  unitId     : string;
+  priceLow   : string;
+  priceNormal: string;
+  priceHigh  : string;
 }
 
 interface CreateProductForm {
-  name: string;
-  prices: PriceForm[];
+  name          : string;
+  selectedUnitId: string;
+  price         : PriceForm | null;
 }
 
-type PriceValueField = "valueA" | "valueB" | "valueC" | "valueD";
+type PriceValueField = "priceLow" | "priceNormal" | "priceHigh";
 
 
 interface CreateProductStore extends CreateProductForm{
   setName          : (name: string) => void;
-  setUnitActives   : (unitId:string, active:boolean) => void;
-  setPriceValue    : (unitId:string, field:PriceValueField, value:string) => void;
+  setSelectedUnit  : (unitId: string | null) => void;
+  setPriceValue    : (field: PriceValueField, value: string) => void;
   reset            : () => void;
 }
 
 const form:CreateProductForm = {
-  name: '',
-  prices: [],
+  name          : '',
+  selectedUnitId: '',
+  price         : null,
 }
 
 const emptyPrice = (unitId: string): PriceForm => ({
-  unitId, 
-  valueA: "", 
-  valueB: "", 
-  valueC: "", 
-  valueD: "",
+  unitId,
+  priceLow   : "",
+  priceNormal: "",
+  priceHigh  : "",
 });
 
 
@@ -44,26 +44,25 @@ export const useCreateProductFormStore = create<CreateProductStore>()(
       ...form,
       setName: (name) => set({ name }, false, "setName"),
       
-      setUnitActives: (unitId: string, active: boolean) =>
+      setSelectedUnit: (unitId: string | null) =>
         set(
-          (s) => ({
-              prices: active 
-                ? [...s.prices, emptyPrice(unitId)]
-                : s.prices.filter((p) => p.unitId !== unitId) ?? [],
-            })
+          (s) => !unitId
+            ? { selectedUnitId: "", price: null }
+            : {
+                selectedUnitId: unitId,
+                price: s.price?.unitId === unitId
+                  ? s.price
+                  : emptyPrice(unitId),
+              }
           ,
           false,
-          "setUnitActives",
+          "setSelectedUnit",
         ),
 
 
-      setPriceValue: (unitId, field, value) => set(
+      setPriceValue: (field, value) => set(
         (s) => ({
-          prices: s.prices.map((p) =>
-            p.unitId === unitId 
-              ? { ...p, [field]: value } 
-              : p,
-          ),
+          price: s.price ? { ...s.price, [field]: value } : null,
         }),
         false,
         "setPriceValue",
@@ -73,7 +72,3 @@ export const useCreateProductFormStore = create<CreateProductStore>()(
     })
   ),
 );
-
-
-
-

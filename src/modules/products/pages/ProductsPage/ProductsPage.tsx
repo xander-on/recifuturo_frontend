@@ -47,7 +47,7 @@ export const ProductsPage = () => {
                   {product.isActive ? "Activo" : "Inactivo"}
                 </span>
               </TableCell>
-              <TableCell>{product.prices.length}</TableCell>
+              <TableCell>{product.price.priceNormal}</TableCell>
               <TableCell>
                 <div className="flex justify-end gap-2">
                   <Button 

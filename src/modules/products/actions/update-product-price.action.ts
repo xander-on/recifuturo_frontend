@@ -2,18 +2,17 @@ import { backendApi } from "@/config/api/backend-api";
 
 export interface UpdateProductPriceRequest {
   unitMeasureId?: string | null;
-  valueA?: number | null;
-  valueB?: number | null;
-  valueC?: number | null;
-  valueD?: number | null;
+  priceLow?: number | null;
+  priceNormal?: number | null;
+  priceHigh?: number | null;
 }
 
 export const updateProductPriceAction = async (
-  priceId: string,
+  productId: string,
   payload: UpdateProductPriceRequest,
 ) => {
   const { data } = await backendApi.patch<{ id: string }>(
-    `/products/prices/${priceId}`,
+    `/products/${productId}/price`,
     payload,
   );
   return data;

@@ -5,8 +5,8 @@ export const useUpdateProductPrice = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ priceId, payload }: { priceId: string; payload: UpdateProductPriceRequest }) =>
-      updateProductPriceAction(priceId, payload),
+    mutationFn: ({ productId, payload }: { productId: string; payload: UpdateProductPriceRequest }) =>
+      updateProductPriceAction(productId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
     },
