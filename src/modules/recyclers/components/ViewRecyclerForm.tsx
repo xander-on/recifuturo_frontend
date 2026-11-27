@@ -1,5 +1,6 @@
-import { DialogDescription, DialogHeader, DialogTitle } from "@shadcn/components/ui/dialog";
-import type { RecyclerResponse } from "../types/recyclersResponse";
+import { DialogHeader, DialogTitle } from "@shadcn/components/ui/dialog";
+import { useSearchParams } from "react-router";
+import { useRecyclers } from "../hooks/use-recyclers";
 
 const genderLabel: Record<number, string> = {
   0: "Desconocido",
@@ -7,20 +8,22 @@ const genderLabel: Record<number, string> = {
   2: "Femenino",
 };
 
-interface Props {
-  recycler?: RecyclerResponse;
-}
 
-export const ViewRecyclerForm = ({ recycler }: Props) => {
-  if (!recycler) {
-    return <p className="text-sm font-base">Reciclador no encontrado.</p>;
-  }
+export const ViewRecyclerForm = () => {
+
+  const [searchParams] = useSearchParams();
+  const recyclerId = searchParams.get('view');
+  const { searchRecyclerQuery } = useRecyclers({id:recyclerId ?? ""});
+
+  const recycler = searchRecyclerQuery.data;
+
+  if (!recycler) 
+    return <p>Reciclador no encontrado</p>;
 
   return (
     <>
       <DialogHeader>
         <DialogTitle>Ver reciclador</DialogTitle>
-        <DialogDescription>Detalle del reciclador seleccionado.</DialogDescription>
       </DialogHeader>
       <div className="grid gap-3 text-sm">
         <div>

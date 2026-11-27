@@ -7,11 +7,11 @@ import { useSearchParams } from "react-router";
 
 export const ViewProductForm = () => {
   
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const productId = searchParams.get('view');
 
   const { searchProductQuery } = useProducts({id:productId ?? ""});
-  const product = searchProductQuery.data
+  const product = searchProductQuery.data;
 
   if(!product)
     return <div>No hay producto</div>

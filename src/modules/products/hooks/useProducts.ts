@@ -6,7 +6,7 @@ import { deleteProductAction } from "../actions/delete-product.action";
 
 const staleTime = 1000*60*5;
 
-export const useProducts = (filters:FilterSearchProducts = {}) =>{
+export const useProducts = (filters:FilterSearchProducts = {}) => {
 
   const getProductsQuery = useQuery({
     queryKey: ['get-products'],

@@ -20,7 +20,7 @@ export const UpdateProductForm = () => {
   const { searchProductQuery } = useProducts({id:productId ?? ""});
   const { getUnitQuery } = useUnitMeasures()
 
-  console.log(searchProductQuery.data)
+  // console.log(searchProductQuery.data)
 
   const allUnits = getUnitQuery.data ?? [];
 
