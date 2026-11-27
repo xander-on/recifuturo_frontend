@@ -11,8 +11,7 @@ export const DeleteRecyclerForm = () => {
   const recyclerId = searchParams.get('delete');
 
   const { searchRecyclerQuery, deleteRecyclerMutation } = useRecyclers({id:recyclerId ?? ""});
-    const recycler = searchRecyclerQuery.data ?? null;
-
+  const recycler = searchRecyclerQuery.data ?? null;
 
   if (!recycler) {
     return <p className="text-sm font-base">Reciclador no encontrado.</p>;
@@ -27,6 +26,7 @@ export const DeleteRecyclerForm = () => {
         });
         onClose();
       },
+      
       onError: () => {
         toast.add({ 
           title: "Error al eliminar reciclador",
