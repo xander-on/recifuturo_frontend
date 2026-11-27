@@ -5,6 +5,7 @@ import { Input } from "@shadcn/components/ui/input";
 import { Label } from "@shadcn/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@shadcn/components/ui/select";
 import { useRecyclers } from "../hooks/use-recyclers";
+import { onlyDigits, onlyLettersAndSpaces } from "@/modules/shared/helpers/inputs";
 
 
 interface FormState {
@@ -54,7 +55,7 @@ export const CreateRecyclerForm = () => {
           <Input
             id="create-recycler-ci"
             value={form.ci}
-            onChange={(e) => setForm((s) => ({ ...s, ci: e.target.value }))}
+            onChange={(e) => setForm((s) => ({ ...s, ci: onlyDigits(e.target.value) }))}
           />
         </div>
         <div className="grid gap-2">
@@ -62,7 +63,7 @@ export const CreateRecyclerForm = () => {
           <Input
             id="create-recycler-name"
             value={form.name}
-            onChange={(e) => setForm((s) => ({ ...s, name: e.target.value }))}
+            onChange={(e) => setForm((s) => ({ ...s, name: onlyLettersAndSpaces(e.target.value) }))}
             required
           />
         </div>
@@ -71,7 +72,7 @@ export const CreateRecyclerForm = () => {
           <Input
             id="create-recycler-alias"
             value={form.alias}
-            onChange={(e) => setForm((s) => ({ ...s, alias: e.target.value }))}
+            onChange={(e) => setForm((s) => ({ ...s, alias: onlyLettersAndSpaces(e.target.value) }))}
           />
         </div>
         <div className="grid gap-2">
