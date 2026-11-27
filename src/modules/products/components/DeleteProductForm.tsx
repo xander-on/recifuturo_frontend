@@ -5,12 +5,12 @@ import { useSearchParams } from "react-router";
 import { toast } from "@/libraries/shadcn/components/ui";
 
 export const DeleteProductForm = () => {
-  const {deleteProductMutation} = useProducts();
   
   const [searchParams, setSearchParams] = useSearchParams();
   const productId = searchParams.get('delete');
-
-  const { searchProductQuery } = useProducts({id:productId ?? ""});
+  
+  const {deleteProductMutation} = useProducts();
+  const { searchProductQuery }  = useProducts({id:productId ?? ""});
   const product = searchProductQuery.data ?? null;
 
   const onDelete = () => {

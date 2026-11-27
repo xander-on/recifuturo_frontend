@@ -1,14 +1,11 @@
 import { useState } from "react";
 import { Button } from "@shadcn/components/ui/button";
-import { DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@shadcn/components/ui/dialog";
+import { DialogClose, DialogFooter, DialogHeader, DialogTitle } from "@shadcn/components/ui/dialog";
 import { Input } from "@shadcn/components/ui/input";
 import { Label } from "@shadcn/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@shadcn/components/ui/select";
-import { useCreateRecycler } from "../hooks/useCreateRecycler";
+import { useRecyclers } from "../hooks/use-recyclers";
 
-interface Props {
-  onClose: () => void;
-}
 
 interface FormState {
   ci: string;
@@ -17,27 +14,32 @@ interface FormState {
   gender: string;
 }
 
-const initialForm: FormState = { ci: "", name: "", alias: "", gender: "0" };
+const initialForm: FormState = { 
+  ci     : "", 
+  name   : "", 
+  alias  : "", 
+  gender : "0" 
+};
+
 const genderItems = [
   { value: "0", label: "Desconocido" },
   { value: "1", label: "Masculino" },
   { value: "2", label: "Femenino" },
 ];
 
-export const CreateRecyclerForm = ({ onClose }: Props) => {
-  const createRecycler = useCreateRecycler();
+export const CreateRecyclerForm = () => {
+  const {createRecyclerMutation} = useRecyclers();
   const [form, setForm] = useState<FormState>(initialForm);
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    createRecycler.mutate(
+    createRecyclerMutation.mutate(
       {
-        ci: form.ci.trim() || null,
-        name: form.name.trim(),
-        alias: form.alias.trim() || null,
-        gender: Number(form.gender),
+        ci     : form.ci.trim() || null,
+        name   : form.name.trim(),
+        alias  : form.alias.trim() || null,
+        gender : Number(form.gender),
       },
-      { onSuccess: onClose },
     );
   };
 
@@ -45,7 +47,6 @@ export const CreateRecyclerForm = ({ onClose }: Props) => {
     <>
       <DialogHeader>
         <DialogTitle>Crear reciclador</DialogTitle>
-        <DialogDescription>Registra un nuevo reciclador.</DialogDescription>
       </DialogHeader>
       <form onSubmit={onSubmit} className="grid gap-4">
         <div className="grid gap-2">
@@ -93,9 +94,21 @@ export const CreateRecyclerForm = ({ onClose }: Props) => {
           </Select>
         </div>
         <DialogFooter>
-          <DialogClose render={<Button type="button" variant="neutral" />}>Cancelar</DialogClose>
-          <Button type="submit" disabled={createRecycler.isPending || !form.name.trim()}>
-            {createRecycler.isPending ? "Creando..." : "Crear"}
+          <DialogClose render={
+            <Button 
+              type="button" 
+              variant="neutral" />
+          }>Cancelar</DialogClose>
+
+          <Button 
+            type="submit" 
+            disabled={createRecyclerMutation.isPending || (!form.name.trim())}
+          >
+            {
+              createRecyclerMutation.isPending 
+                ? "Creando..." 
+                : "Crear"
+            }
           </Button>
         </DialogFooter>
       </form>
