@@ -1,6 +1,6 @@
 import { Button } from "@shadcn/components/ui/button";
 import { DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@shadcn/components/ui/dialog";
-import { useProducts } from "../hooks/useProducts";
+import { useProducts } from "../hooks/use-products";
 import { useSearchParams } from "react-router";
 import { toast } from "@/libraries/shadcn/components/ui";
 

@@ -4,7 +4,7 @@ import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { ActionsProductModal } from "../../components/ActionsProductModal";
 import type { ProductResponse } from "../../types/product.response";
-import { useProducts } from "../../hooks/useProducts";
+import { useProducts } from "../../hooks/use-products";
 
 export const ProductsPage = () => {
 

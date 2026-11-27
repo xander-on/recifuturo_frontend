@@ -9,25 +9,25 @@ interface PriceForm {
 }
 
 interface CreateProductForm {
-  name          : string;
-  selectedUnitId: string;
-  price         : PriceForm | null;
+  name   : string;
+  unit   : string | null;
+  price  : PriceForm | null;
 }
 
 type PriceValueField = "priceLow" | "priceNormal" | "priceHigh";
 
 
 interface CreateProductStore extends CreateProductForm{
-  setName          : (name: string) => void;
-  setSelectedUnit  : (unitId: string | null) => void;
-  setPriceValue    : (field: PriceValueField, value: string) => void;
-  reset            : () => void;
+  setName  : (name: string) => void;
+  setUnit  : (unitId: string | null) => void;
+  setPrice : (field: PriceValueField, value: string) => void;
+  reset    : () => void;
 }
 
 const form:CreateProductForm = {
-  name          : '',
-  selectedUnitId: '',
-  price         : null,
+  name  : '',
+  unit  : null,
+  price : null,
 }
 
 const emptyPrice = (unitId: string): PriceForm => ({
@@ -44,28 +44,28 @@ export const useCreateProductFormStore = create<CreateProductStore>()(
       ...form,
       setName: (name) => set({ name }, false, "setName"),
       
-      setSelectedUnit: (unitId: string | null) =>
+      setUnit: (unitId: string | null) =>
         set(
           (s) => !unitId
-            ? { selectedUnitId: "", price: null }
+            ? { unit: null, price: null }
             : {
-                selectedUnitId: unitId,
+                unit: unitId,
                 price: s.price?.unitId === unitId
                   ? s.price
                   : emptyPrice(unitId),
               }
           ,
           false,
-          "setSelectedUnit",
+          "setUnit",
         ),
 
 
-      setPriceValue: (field, value) => set(
+      setPrice: (field, value) => set(
         (s) => ({
           price: s.price ? { ...s.price, [field]: value } : null,
         }),
         false,
-        "setPriceValue",
+        "setPrice",
       ),
 
       reset: () => set(form, false, "reset"),

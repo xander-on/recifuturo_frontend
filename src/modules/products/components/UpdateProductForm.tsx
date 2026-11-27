@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@shadcn/components/ui/switch";
 import type { ProductResponse } from "../types/product.response";
 import { useSearchParams } from "react-router";
-import { useProducts } from "../hooks/useProducts";
+import { useProducts } from "../hooks/use-products";
 import { useUnitMeasures } from "@/modules/unit-measures/hooks/useUnitMeasures";
 
 

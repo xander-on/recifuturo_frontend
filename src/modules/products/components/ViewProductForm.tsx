@@ -1,7 +1,7 @@
 import { DialogHeader, DialogTitle } from "@shadcn/components/ui/dialog";
 import { Input } from "@shadcn/components/ui/input";
 import { Label } from "@shadcn/components/ui/label";
-import { useProducts } from "../hooks/useProducts";
+import { useProducts } from "../hooks/use-products";
 import type { ProductPriceResponse } from "../types/product.response";
 import { useSearchParams } from "react-router";
 
