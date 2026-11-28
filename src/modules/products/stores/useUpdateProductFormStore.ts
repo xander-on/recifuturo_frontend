@@ -15,13 +15,13 @@ export interface ProductFormData {
   prices : Prices;
 }
 
-export interface UpdateProduct extends ProductFormData {
+export interface UpdateProductData extends ProductFormData {
   original : ProductFormData | null;
 }
 
 type PriceValueField = "priceLow" | "priceNormal" | "priceHigh";
 
-interface UpdateProductStore extends UpdateProduct {
+interface UpdateProductStore extends UpdateProductData {
   setName  : (name: string) => void;
   setUnit  : (unitId: string) => void;
   setPrice : (field: PriceValueField, value: string) => void;
@@ -35,7 +35,7 @@ const emptyPrices:Prices = {
   priceHigh   : "",
 };
 
-const form:UpdateProduct = {
+const form:UpdateProductData = {
   id       : "",
   name     : "",
   unit     : "",

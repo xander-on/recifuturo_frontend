@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { isAxiosError } from "axios";
 import { toast } from "@/libraries/shadcn/components/ui";
@@ -9,10 +9,6 @@ import type {
 } from "../actions/update-product.action";
 import { useUpdateProductStore } from "../stores/useUpdateProductFormStore";
 import { useProducts } from "./use-products";
-
-
-
-const PRICE_KEYS = ["priceNormal", "priceLow", "priceHigh"] as const;
 
 
 export const useFormUpdateProduct = () => {
@@ -108,7 +104,7 @@ export const useFormUpdateProduct = () => {
 
 
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = (e:FormEvent) => {
     e.preventDefault();
 
     const payload = buildPayload();

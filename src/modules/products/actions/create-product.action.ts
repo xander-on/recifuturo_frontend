@@ -1,15 +1,15 @@
 import { backendApi } from "@/config/api/backend-api";
 
-export interface CreateProductPriceRequest {
-  priceLow?: number | null;
-  priceNormal?: number | null;
-  priceHigh?: number | null;
-  unitMeasureId: string;
+export interface CreateProductPricesRequest {
+  unitMeasureId  : string;
+  priceNormal    : number | null;
+  priceLow      ?: number | null;
+  priceHigh     ?: number | null;
 }
 
 export interface CreateProductRequest {
-  name: string;
-  price: CreateProductPriceRequest;
+  name   : string;
+  prices : CreateProductPricesRequest;
 }
 
 export const createProductAction = async (payload: CreateProductRequest) => {

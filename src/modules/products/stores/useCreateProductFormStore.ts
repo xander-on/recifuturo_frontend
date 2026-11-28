@@ -1,74 +1,58 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 
-interface PriceForm {
-  unitId     : string;
+interface Prices {
   priceLow   : string;
   priceNormal: string;
   priceHigh  : string;
 }
 
-interface CreateProductForm {
+interface CreateProductData {
   name   : string;
-  unit   : string | null;
-  price  : PriceForm | null;
+  unit   : string;
+  prices : Prices;
 }
 
 type PriceValueField = "priceLow" | "priceNormal" | "priceHigh";
 
 
-interface CreateProductStore extends CreateProductForm{
+interface CreateProductStore extends CreateProductData{
   setName  : (name: string) => void;
-  setUnit  : (unitId: string | null) => void;
+  setUnit  : (unit: string) => void;
   setPrice : (field: PriceValueField, value: string) => void;
   reset    : () => void;
 }
 
-const form:CreateProductForm = {
-  name  : '',
-  unit  : null,
-  price : null,
-}
 
-const emptyPrice = (unitId: string): PriceForm => ({
-  unitId,
-  priceLow   : "",
-  priceNormal: "",
-  priceHigh  : "",
-});
+const formInit:CreateProductData = {
+  name   : '',
+  unit   : '',
+  prices : {
+    priceLow   : "",
+    priceNormal: "",
+    priceHigh  : "",
+  },
+}
 
 
 export const useCreateProductFormStore = create<CreateProductStore>()(
   devtools(
     (set) => ({
-      ...form,
+      ...formInit,
+
       setName: (name) => set({ name }, false, "setName"),
       
-      setUnit: (unitId: string | null) =>
-        set(
-          (s) => !unitId
-            ? { unit: null, price: null }
-            : {
-                unit: unitId,
-                price: s.price?.unitId === unitId
-                  ? s.price
-                  : emptyPrice(unitId),
-              }
-          ,
-          false,
-          "setUnit",
-        ),
-
+      setUnit: (unit) => set( {unit} ,false, "setUnit"),
 
       setPrice: (field, value) => set(
         (s) => ({
-          price: s.price ? { ...s.price, [field]: value } : null,
+          prices: { ...s.prices, [field]: value },
         }),
         false,
         "setPrice",
       ),
 
-      reset: () => set(form, false, "reset"),
+      reset: () => set(formInit, false, "reset"),
     })
   ),
 );

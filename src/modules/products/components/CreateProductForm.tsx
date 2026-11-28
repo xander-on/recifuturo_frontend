@@ -6,10 +6,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useCreateProduct } from "../hooks/use-form-create-product";
 
 
+const priceFields = [
+  { field: "priceNormal", label: "Normal" },
+  { field: "priceLow",    label: "Bajo" },
+  { field: "priceHigh",   label: "Alto" },
+] as const;
+
 export const CreateProductForm = () => {
   
   const { 
-    priceFields, unitMeasureOptions, 
+    unitMeasureOptions, 
     name, price, unit, 
     setName, setUnit,
 
@@ -40,7 +46,7 @@ export const CreateProductForm = () => {
             <Select
               items={unitMeasureOptions}
               value={unit || null}
-              onValueChange={setUnit}
+              onValueChange={(value) => value && setUnit(value)}
             >
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Seleccione una unidad" />
@@ -59,7 +65,7 @@ export const CreateProductForm = () => {
           </div>
 
           {
-            price &&
+            unit &&
             <div className="grid gap-3 rounded-base border-2 border-border p-3">
               <div className="grid grid-cols-3 gap-2">
                 {

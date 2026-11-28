@@ -4,20 +4,16 @@ import { useProducts } from "./use-products";
 import { useSearchParams } from "react-router";
 import { toast } from "@/libraries/shadcn/components/ui";
 import { isAxiosError } from "axios";
-import type { CreateProductPriceRequest, CreateProductRequest } from "../actions/create-product.action";
+import type { CreateProductPricesRequest, CreateProductRequest } from "../actions/create-product.action";
+import type { FormEvent } from "react";
 
 
 export const useCreateProduct = () => {
 
   //data
-  const priceFields = [
-    { field: "priceNormal", label: "Normal" },
-    { field: "priceLow",    label: "Bajo" },
-    { field: "priceHigh",   label: "Alto" },
-  ] as const;
-
   const { getUnitQuery } = useUnitMeasures();
   const unitMeasures = getUnitQuery.data ?? [];
+  
   const unitMeasureOptions = unitMeasures
     .filter((u) => u.isActive)
     .map((u) => ({ value: u.id, label: u.abbreviation ?? u.name }));
@@ -26,7 +22,7 @@ export const useCreateProduct = () => {
   //modificate form
   const name    = useCreateProductFormStore(s => s.name);
   const unit    = useCreateProductFormStore(s => s.unit);
-  const price   = useCreateProductFormStore(s => s.price);
+  const prices  = useCreateProductFormStore(s => s.prices);
   
   const setName  = useCreateProductFormStore(s => s.setName);
   const setUnit  = useCreateProductFormStore(s => s.setUnit);
@@ -35,39 +31,42 @@ export const useCreateProduct = () => {
 
 
   //preparar data del form
-
-  const onSetPrice = (field:"priceLow" | "priceNormal" | "priceHigh", value:string) => {
+  const onSetPrice = (
+    field:"priceLow" | "priceNormal" | "priceHigh", 
+    value:string
+  ) => {
     if (value.startsWith("-") || Number(value) < 0) return;
     setPrice(field, value);
   }
 
-
   // submit
   const { createProductMutation } = useProducts();
 
-
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = (e: FormEvent) => {
     e.preventDefault();
 
-    if (!price) return;
+    if (!prices) return;
 
-    const normal = toOptionalNumber(price.priceNormal);
-    if (normal === undefined || normal <= 0) return;
+    const normal = toOptionalNumber(prices.priceNormal);
+    const low    = toOptionalNumber(prices.priceLow);
+    const high   = toOptionalNumber(prices.priceHigh);
 
-    const newPrice:CreateProductPriceRequest = {
-      unitMeasureId: price.unitId,
+    if (normal === null || normal <= 0) return;
+
+    const newPrices:CreateProductPricesRequest = {
+      unitMeasureId: unit,
       priceNormal  : normal,
     };
 
-    const low  = toOptionalNumber(price.priceLow);
-    const high = toOptionalNumber(price.priceHigh);
+    if(low != null && low > 0)
+      newPrices.priceLow = low;
 
-    if (low  !== undefined) newPrice.priceLow  = low  > 0 ? low  : null;
-    if (high !== undefined) newPrice.priceHigh = high > 0 ? high : null;
+    if(high != null && high > 0)
+      newPrices.priceHigh = high;
 
     const payload: CreateProductRequest = {
-      name: name.trim(),
-      price:newPrice,
+      name   : name.trim(),
+      prices : newPrices,
     }
 
     createProductMutation.mutate(payload,{
@@ -103,36 +102,25 @@ export const useCreateProduct = () => {
   };
 
 
-
-  const toOptionalNumber = (value: string): number | undefined => {
-    const v = value.trim();
-    if (v === "") return undefined;
-    const n = Number(v);
-    return Number.isNaN(n) 
-      ? undefined 
-      : n;
-  };
-
   const hasName = name.trim().length > 0;
 
-  const normalPrice = price
-    ? toOptionalNumber(price.priceNormal)
-    : undefined;
+  const normalPrice = prices
+    ? toOptionalNumber(prices.priceNormal)
+    : null;
 
-  const hasNormalPrice = normalPrice !== undefined && normalPrice > 0;
-  
-  const canSubmit = hasName && hasNormalPrice && !createProductMutation.isPending;
-  
+  const hasNormalPrice = normalPrice !== null && normalPrice > 0;
 
+  const canSubmit = 
+    hasName 
+    && hasNormalPrice 
+    && !createProductMutation.isPending;
 
   return {
-    priceFields,
     unitMeasureOptions,
-
-    
+  
     name,
     unit,
-    price,
+    price: prices,
     
     setName, 
     setUnit,
@@ -146,3 +134,14 @@ export const useCreateProduct = () => {
     createProductMutation
   }
 }
+
+
+
+const toOptionalNumber = (value: string): number | null => {
+    const v = value.trim();
+    if (v === "") return null;
+    const n = Number(v);
+    return Number.isNaN(n) 
+      ? null 
+      : n;
+  };
