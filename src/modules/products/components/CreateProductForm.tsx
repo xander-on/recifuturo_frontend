@@ -3,7 +3,7 @@ import { DialogClose, DialogFooter, DialogHeader, DialogTitle } from "@shadcn/co
 import { Input } from "@shadcn/components/ui/input";
 import { Label } from "@shadcn/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/libraries/shadcn/components/ui";
-import { useCreateProduct } from "../hooks/use-create-product";
+import { useCreateProduct } from "../hooks/use-form-create-product";
 
 
 export const CreateProductForm = () => {

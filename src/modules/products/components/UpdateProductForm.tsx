@@ -1,122 +1,132 @@
-import { useEffect, useState } from "react";
 import { Button } from "@shadcn/components/ui/button";
-import { DialogHeader, DialogTitle } from "@shadcn/components/ui/dialog";
+import { DialogClose, DialogFooter, DialogHeader, DialogTitle } from "@shadcn/components/ui/dialog";
 import { Input } from "@shadcn/components/ui/input";
 import { Label } from "@shadcn/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@shadcn/components/ui/select";
-import { Switch } from "@shadcn/components/ui/switch";
-import type { ProductResponse } from "../types/product.response";
-import { useSearchParams } from "react-router";
-import { useProducts } from "../hooks/use-products";
-import { useUnitMeasures } from "@/modules/unit-measures/hooks/useUnitMeasures";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/libraries/shadcn/components/ui";
+import { useFormUpdateProduct } from "../hooks/use-form-update-product";
 
 
+const priceFields = [
+  { field: "priceNormal", label: "Normal" },
+  { field: "priceLow",    label: "Bajo" },
+  { field: "priceHigh",   label: "Alto" },
+] as const;
 
 export const UpdateProductForm = () => {
-  
-  const [searchParams, setSearchParams] = useSearchParams();
-  const productId = searchParams.get('edit');
+  const {
+    unitOptions,
+    name, unit, prices,
+    setName, setUnit, onSetPrice,
+    canSubmit, onSubmit, reset,
+    isLoading, notFound, isPending,
+  } = useFormUpdateProduct();
 
-  const { searchProductQuery } = useProducts({id:productId ?? ""});
-  const { getUnitQuery } = useUnitMeasures()
+  if (isLoading) {
+    return (
+      <>
+        <DialogHeader>
+          <DialogTitle>Editar material</DialogTitle>
+        </DialogHeader>
+        <p className="text-sm">Cargando...</p>
+      </>
+    );
+  }
 
-  // console.log(searchProductQuery.data)
-
-  const allUnits = getUnitQuery.data ?? [];
-
-  const statusItems = [
-    { value: "true", label: "Activo" },
-    { value: "false", label: "Inactivo" },
-  ];
-
-
-
-  ///
-
-  const onSaveAll = () => {}
+  if (notFound) {
+    return (
+      <>
+        <DialogHeader>
+          <DialogTitle>Editar material</DialogTitle>
+        </DialogHeader>
+        <p className="text-sm">No hay producto</p>
+      </>
+    );
+  }
 
   return (
     <>
       <DialogHeader>
         <DialogTitle>Editar material</DialogTitle>
       </DialogHeader>
-      <form 
-        onSubmit={onSaveAll} 
-        className="grid gap-4 max-h-[70vh] pr-1"
-      >
+
+      <form onSubmit={onSubmit} className="grid gap-4">
+        <div className="grid gap-2">
+          <Label htmlFor="edit-product-name">Nombre</Label>
+          <Input
+            id="edit-product-name"
+            value={name}
+            onChange={(e) => setName(e.target.value.toLocaleUpperCase())}
+            required
+          />
+        </div>
+
         <div className="grid gap-3">
           <div className="grid gap-2">
-            <Label htmlFor="edit-product-name">Nombre</Label>
-            {/* <Input id="edit-product-name" value={name} onChange={(e) => setName(e.target.value)} required /> */}
-          </div>
-          <div className="grid gap-2">
-            <Label>Estado</Label>
-            {/* <Select items={statusItems} value={isActive} onValueChange={(v) => v && setIsActive(v)}>
-              <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+            <Label>Unidad de medida</Label>
+            <Select
+              items={unitOptions}
+              value={unit || null}
+              onValueChange={(value) => value && setUnit(value)}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Seleccione una unidad" />
+              </SelectTrigger>
               <SelectContent>
-                <SelectItem value="true">Activo</SelectItem>
-                <SelectItem value="false">Inactivo</SelectItem>
+                {
+                  unitOptions.map((unit) =>
+                    <SelectItem
+                      key={unit.value}
+                      value={unit.value}
+                    >{unit.label}</SelectItem>
+                  )
+                }
               </SelectContent>
-            </Select> */}
+            </Select>
           </div>
-        </div>
-
-        <div className="grid gap-3">
-          <p className="font-heading text-sm">Precios por unidad</p>
-          {
-            allUnits.length === 0 && 
-            <p className="text-sm">No hay unidades disponibles.</p>
-          }
 
           {
-            allUnits.map((unit) => {
-            // const price = getPrice(unit.id);
-            const price = 1.1
-            const label = unit.abbreviation ?? unit.name;
-            return (
-              <div key={unit.id} className="grid gap-3 rounded-base border-2 border-border p-3">
-                <div className="flex items-center justify-between gap-3">
-                  <Label htmlFor={`edit-unit-${unit.id}`} className="cursor-pointer">{label}</Label>
-                  {/* <Switch
-                    id={`edit-unit-${unit.id}`}
-                    checked={price.enabled}
-                    disabled={price.locked}
-                    // onCheckedChange={(checked) => setUnitEnabled(unit.id, checked)}
-                  /> */}
-                </div>
-                {/* {price.enabled && (
-                  <div className="grid grid-cols-3 gap-2">
-                    {(["priceLow", "priceNormal", "priceHigh"] as const).map((k, i) => (
-                      <div key={k} className="grid gap-1">
-                        <Label htmlFor={`edit-${unit.id}-${k}`}>{["Bajo", "Normal", "Alto"][i]}</Label>
-                        <Input
-                          id={`edit-${unit.id}-${k}`}
-                          type="number"
-                          step="0.01"
-                          value={price[k]}
-                          // onChange={(e) => updateUnitPrice(unit.id, { [k]: e.target.value })}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )} */}
+            prices &&
+            <div className="grid gap-3 rounded-base border-2 border-border p-3">
+              <div className="grid grid-cols-3 gap-2">
+                {
+                  priceFields.map(({ field, label }) => (
+                    <div
+                      key={field}
+                      className="grid gap-1"
+                    >
+                      <Label htmlFor={`edit-${unit}-${field}`}>{label}</Label>
+                      <Input
+                        id={`edit-${unit}-${field}`}
+                        type="number"
+                        step="0.01"
+                        value={prices[field]}
+                        onChange={(e) => onSetPrice(field, e.target.value)}
+                      />
+                    </div>
+                  ))}
               </div>
-            );
-          })}
-          <div className="mb-4 flex justify-end gap-2">
-            {/* <Button 
-              type="button" 
-              variant="neutral" 
-              onClick={onClose}
-            >Cerrar</Button> */}
-
-            <Button 
-              type="submit" 
-            >{ "Guardar"}
-            </Button>
-          </div>
+            </div>
+          }
         </div>
 
+        <DialogFooter>
+          <DialogClose
+            render={
+              <Button
+                type="button"
+                variant="neutral"
+                onClick={reset}
+              />
+            }
+          >Cancelar</DialogClose>
+
+          <Button
+            type="submit"
+            disabled={!canSubmit}
+          >
+            {isPending ? "Guardando..." : "Guardar"}
+          </Button>
+        </DialogFooter>
       </form>
     </>
   );

@@ -5,6 +5,7 @@ import { UpdateProductForm } from "./UpdateProductForm";
 import { ViewProductForm } from "./ViewProductForm";
 import { useSearchParams } from "react-router";
 import { useCreateProductFormStore } from "../stores/useCreateProductFormStore";
+import { useUpdateProductStore } from "../stores/useUpdateProductFormStore";
 
 const ACTIONS = ["view", "create", "edit", "delete"] as const;
 
@@ -13,10 +14,12 @@ export const ActionsProductModal = () => {
   const action = ACTIONS.find((key) => searchParams.has(key));
 
   const resetCreate = useCreateProductFormStore((s) => s.reset);
+  const resetUpdate = useUpdateProductStore((s) => s.reset);
 
   const onOpenChange = (isOpen:boolean) => {
     if (isOpen) return;
     if (action === "create") resetCreate();
+    if (action === "edit") resetUpdate();
     const params = new URLSearchParams(searchParams);
     params.delete(action ?? "");
     setSearchParams(params);

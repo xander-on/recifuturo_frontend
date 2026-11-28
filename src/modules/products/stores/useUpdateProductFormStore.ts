@@ -1,53 +1,96 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
+import type { ProductResponse } from "../types/product.response";
 
-
-interface Price {
-  existingPriceId?: string;
-  enabled: boolean;
-  locked: boolean;
-  priceLow   : string;
-  priceNormal: string;
-  priceHigh  : string;
+export interface Prices {
+  priceLow    : string;
+  priceNormal : string;
+  priceHigh   : string;
 }
 
-interface UpdateProductForm {
-  productId : string | null;
-  name      : string;
-  isActive  : boolean;
-  prices    : Price[];
+export interface ProductFormData {
+  id     : string;
+  name   : string;
+  unit   : string;
+  prices : Prices;
 }
 
-
-interface UpdateProductStore extends UpdateProductForm{
-  setName         : (name: string) => void;
-  setIsActive     : (isActive: boolean) => void;
-  // setUnitEnabled  : (unitId: string, enabled: boolean) => void;
-  // updateUnitPrice : (unitId: string, patch: Partial<Omit<Price, "enabled" | "locked" | "existingPriceId">>) => void;
-  reset           : () => void;
+export interface UpdateProduct extends ProductFormData {
+  original : ProductFormData | null;
 }
 
+type PriceValueField = "priceLow" | "priceNormal" | "priceHigh";
 
-const form:UpdateProductForm = {
-  productId: null,
-  name : '',
-  prices: [],
-  isActive: false
+interface UpdateProductStore extends UpdateProduct {
+  setName  : (name: string) => void;
+  setUnit  : (unitId: string) => void;
+  setPrice : (field: PriceValueField, value: string) => void;
+  hydrate  : (product: ProductResponse) => void;
+  reset    : () => void;
 }
 
+const emptyPrices:Prices = {
+  priceLow    : "",
+  priceNormal : "",
+  priceHigh   : "",
+};
+
+const form:UpdateProduct = {
+  id       : "",
+  name     : "",
+  unit     : "",
+  prices   : emptyPrices,
+  original : null,
+};
+
+const pricesFromProduct = (product: ProductResponse): Prices => ({
+  priceLow    : String(product.price.priceLow ?? ""),
+  priceNormal : String(product.price.priceNormal ?? ""),
+  priceHigh   : String(product.price.priceHigh ?? ""),
+});
+
+const cloneProductFormData = (data: ProductFormData): ProductFormData => ({
+  ...data,
+  prices: { ...data.prices },
+});
 
 export const useUpdateProductStore = create<UpdateProductStore>()(
   devtools(
     (set) => ({
       ...form,
-      setName     :(name) => set({name}, false, "setName"),
-      setIsActive :(isActive) => set({isActive}, false, 'setIsActive'),
-      reset       :() => set(form, false, "resetForm")
+
+      setName: (name) => set({ name }, false, "setName"),
+
+      setUnit: (unit) => set({ unit }, false, "setUnit"),
+
+      setPrice: (field, value) =>
+        set(
+          (s) => ({
+            prices: { ...s.prices, [field]: value },
+          }),
+          false,
+          "setPrice",
+        ),
+
+      hydrate: (product) => {
+        const data:ProductFormData = {
+          id     : product.id,
+          name   : product.name,
+          unit   : product.price.unitMeasure?.id ?? "",
+          prices : pricesFromProduct(product),
+        };
+
+        set(
+          {
+            ...data,
+            original: cloneProductFormData(data),
+          },
+          false,
+          "hydrate",
+        );
+      },
+
+      reset: () => set(form, false, "reset"),
     })
-  )
-)
-
-
-
-
-
+  ),
+);
