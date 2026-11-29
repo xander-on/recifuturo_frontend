@@ -63,7 +63,7 @@ export const CreateRecyclerForm = () => {
           <Input
             id="create-recycler-name"
             value={form.name}
-            onChange={(e) => setForm((s) => ({ ...s, name: onlyLettersAndSpaces(e.target.value) }))}
+            onChange={(e) => setForm((s) => ({ ...s, name: onlyLettersAndSpaces(e.target.value.toLocaleUpperCase()) }))}
             required
           />
         </div>
@@ -72,7 +72,7 @@ export const CreateRecyclerForm = () => {
           <Input
             id="create-recycler-alias"
             value={form.alias}
-            onChange={(e) => setForm((s) => ({ ...s, alias: onlyLettersAndSpaces(e.target.value) }))}
+            onChange={(e) => setForm((s) => ({ ...s, alias: onlyLettersAndSpaces(e.target.value.toLocaleUpperCase()) }))}
           />
         </div>
         <div className="grid gap-2">

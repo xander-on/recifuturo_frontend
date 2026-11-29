@@ -26,22 +26,10 @@ export const ViewRecyclerForm = () => {
         <DialogTitle>Ver reciclador</DialogTitle>
       </DialogHeader>
       <div className="grid gap-3 text-sm">
-        <div>
-          <p className="font-heading">CI</p>
-          <p>{recycler.ci || "-"}</p>
-        </div>
-        <div>
-          <p className="font-heading">Nombre</p>
-          <p>{recycler.name}</p>
-        </div>
-        <div>
-          <p className="font-heading">Alias</p>
-          <p>{recycler.alias || "-"}</p>
-        </div>
-        <div>
-          <p className="font-heading">Género</p>
-          <p>{genderLabel[recycler.gender] || "Desconocido"}</p>
-        </div>
+        <p><span className="font-heading">CI:</span> {recycler.ci || "-"}</p>
+        <p><span className="font-heading">Nombre:</span> {recycler.name}</p>
+        <p><span className="font-heading">Alias:</span> {recycler.alias || "-"}</p>
+        <p><span className="font-heading">Género:</span> {genderLabel[recycler.gender] || "Desconocido"}</p>
       </div>
     </>
   );
