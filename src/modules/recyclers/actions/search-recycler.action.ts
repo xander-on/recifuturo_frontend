@@ -1,12 +1,13 @@
 import { backendApi } from "@/config/api/backend-api";
-import type { GetRecyclersResponse, RecyclerResponse } from "../types/recyclersResponse";
+import type { GetRecyclersResponse } from "../types/recyclersResponse";
+import type { Recycler } from "../types/recycler.interface";
 
 export interface FilterSearchRecyclers{
   id ?: string
 }
 
 
-export const searchRecyclerAction = async (filters:FilterSearchRecyclers) => {
+export const searchRecyclerAction = async (filters:FilterSearchRecyclers):Promise<Recycler | null> => {
   const { data } = await backendApi.get<GetRecyclersResponse>("/recyclers", {
     params: {
       id:filters.id, 

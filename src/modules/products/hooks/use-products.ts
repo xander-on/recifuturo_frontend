@@ -3,7 +3,7 @@ import { searchProductAction, type FilterSearchProducts } from "../actions/searc
 import { getProductsAction } from "../actions/get-products.action";
 import { createProductAction } from "../actions/create-product.action";
 import { deleteProductAction } from "../actions/delete-product.action";
-import { updateProductAction, type UpdateProductRequest } from "../actions/update-product.action";
+import { updateProductAction } from "../actions/update-product.action";
 
 const staleTime = 1000*60*5;
 
@@ -16,26 +16,25 @@ export const useProducts = (filters:FilterSearchProducts = {}) => {
   });
 
   const searchProductQuery = useQuery({
-    queryKey: ['search-product', filters],
-    queryFn: ()=> searchProductAction(filters),
+    queryKey : ['search-product', filters],
+    queryFn  : ()=> searchProductAction(filters),
     staleTime
   });
   
   const createProductMutation =  useMutation({
-    mutationFn: createProductAction,
-    onSuccess: () => getProductsQuery.refetch(),
+    mutationFn : createProductAction,
+    onSuccess  : () => getProductsQuery.refetch(),
   });
 
 
   const updateProductMutation = useMutation({
-      mutationFn: ({ id, payload }: { id: string; payload: UpdateProductRequest }) =>
-        updateProductAction(id, payload),
-      onSuccess: () => getProductsQuery.refetch(),
-    });
+    mutationFn : updateProductAction,
+    onSuccess  : () => getProductsQuery.refetch(),
+  });
 
   const deleteProductMutation = useMutation({
-    mutationFn: deleteProductAction,
-    onSuccess: () => getProductsQuery.refetch(),
+    mutationFn : deleteProductAction,
+    onSuccess  : () => getProductsQuery.refetch(),
   });
 
   return {

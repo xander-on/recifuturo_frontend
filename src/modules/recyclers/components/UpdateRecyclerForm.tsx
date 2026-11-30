@@ -1,68 +1,30 @@
-import { useState } from "react";
 import { Button } from "@shadcn/components/ui/button";
-import { DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@shadcn/components/ui/dialog";
+import { DialogClose, DialogFooter, DialogHeader, DialogTitle } from "@shadcn/components/ui/dialog";
 import { Input } from "@shadcn/components/ui/input";
 import { Label } from "@shadcn/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@shadcn/components/ui/select";
-import { useUpdateRecycler } from "../hooks/useUpdateRecycler";
-import type { RecyclerResponse } from "../types/recyclersResponse";
+import { useFormUpdateRecycler } from "../hooks/use-form-update-recycler";
 
-interface Props {
-  recycler?: RecyclerResponse;
-  onClose: () => void;
-}
 
-interface FormState {
-  ci: string;
-  name: string;
-  alias: string;
-  gender: string;
-}
+export const UpdateRecyclerForm = () => {
 
-const toForm = (recycler: RecyclerResponse): FormState => ({
-  ci: recycler.ci ?? "",
-  name: recycler.name,
-  alias: recycler.alias ?? "",
-  gender: String(recycler.gender),
-});
+  const { 
+    recycler, genderItems,
+    form, setForm, 
+    onSubmit,
 
-const genderItems = [
-  { value: "0", label: "Desconocido" },
-  { value: "1", label: "Masculino" },
-  { value: "2", label: "Femenino" },
-];
+    mutationIsPending
+  } = useFormUpdateRecycler();
 
-export const UpdateRecyclerForm = ({ recycler, onClose }: Props) => {
-  const updateRecycler = useUpdateRecycler();
-  const [form, setForm] = useState<FormState>(() =>
-    recycler ? toForm(recycler) : { ci: "", name: "", alias: "", gender: "0" },
-  );
-
-  if (!recycler) {
-    return <p className="text-sm font-base">Reciclador no encontrado.</p>;
-  }
-
-  const onSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    updateRecycler.mutate(
-      {
-        id: recycler.id,
-        payload: {
-          ci: form.ci.trim() || null,
-          name: form.name.trim(),
-          alias: form.alias.trim() || null,
-          gender: Number(form.gender),
-        },
-      },
-      { onSuccess: onClose },
-    );
-  };
-
+  if (!recycler) 
+    return <p className="text-sm font-base">
+      Reciclador no encontrado.
+    </p>;
+  
   return (
     <>
       <DialogHeader>
         <DialogTitle>Editar reciclador</DialogTitle>
-        <DialogDescription>Actualiza la información del reciclador.</DialogDescription>
       </DialogHeader>
       <form onSubmit={onSubmit} className="grid gap-4">
         <div className="grid gap-2">
@@ -110,9 +72,22 @@ export const UpdateRecyclerForm = ({ recycler, onClose }: Props) => {
           </Select>
         </div>
         <DialogFooter>
-          <DialogClose render={<Button type="button" variant="neutral" />}>Cancelar</DialogClose>
-          <Button type="submit" disabled={updateRecycler.isPending || !form.name.trim()}>
-            {updateRecycler.isPending ? "Guardando..." : "Guardar"}
+          <DialogClose render={
+            <Button 
+              type="button" 
+              variant="neutral" 
+            />
+          }>Cancelar</DialogClose>
+
+          <Button 
+            type="submit" 
+            disabled={mutationIsPending || !form.name.trim()}
+          >
+            {
+              mutationIsPending 
+                ? "Guardando..." 
+                : "Guardar"
+              }
           </Button>
         </DialogFooter>
       </form>

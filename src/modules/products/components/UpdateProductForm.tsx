@@ -18,10 +18,10 @@ export const UpdateProductForm = () => {
     name, unit, prices,
     setName, setUnit, onSetPrice,
     canSubmit, onSubmit, reset,
-    isLoading, notFound, isPending,
+    queryIsLoading, notFound, mutationIsPending,
   } = useFormUpdateProduct();
 
-  if (isLoading) {
+  if (queryIsLoading) {
     return (
       <>
         <DialogHeader>
@@ -124,7 +124,7 @@ export const UpdateProductForm = () => {
             type="submit"
             disabled={!canSubmit}
           >
-            {isPending ? "Guardando..." : "Guardar"}
+            {mutationIsPending ? "Guardando..." : "Guardar"}
           </Button>
         </DialogFooter>
       </form>

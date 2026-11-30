@@ -8,14 +8,12 @@ export interface UpdatePriceRequest {
 }
 
 export interface UpdateProductRequest {
+  id      : string
   name   ?: string;
   prices ?: UpdatePriceRequest;
 }
 
-export const updateProductAction = async (
-  id: string, 
-  payload: UpdateProductRequest
-) => {
-  const { data } = await backendApi.patch<{ id: string }>(`/products/${id}`, payload);
+export const updateProductAction = async (payload: UpdateProductRequest) => {
+  const { data } = await backendApi.patch<{ id: string }>(`/products/${payload.id}`, payload);
   return data;
 };

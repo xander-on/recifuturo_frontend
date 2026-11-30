@@ -42,8 +42,6 @@ export const useFormUpdateProduct = () => {
     (u) => ({ value: u.id, label: u.abbreviation ?? u.name })
   );
 
-
-
   const onSetPrice = (
     field: "priceLow" | "priceNormal" | "priceHigh",
     value: string,
@@ -51,7 +49,6 @@ export const useFormUpdateProduct = () => {
     if (value.startsWith("-") || Number(value) < 0) return;
     setPrice(field, value);
   };
-
 
 
   const toOptionalNumber = (value: string): number | null => {
@@ -66,7 +63,8 @@ export const useFormUpdateProduct = () => {
 
   const buildPayload = (): UpdateProductRequest | null => {
     if (!original) return null;
-    const payload: UpdateProductRequest = {};
+
+    const payload: UpdateProductRequest = { id };
 
     if (name.trim() !== original.name) 
       payload.name = name.trim();
@@ -88,11 +86,10 @@ export const useFormUpdateProduct = () => {
     if (Object.keys(pricesUpdate).length > 0) 
       payload.prices = pricesUpdate;
 
-    return Object.keys(payload).length > 0 
+    return payload.name || payload.prices 
       ? payload 
       : null;
   };
-
 
 
   const onClose = () => {
@@ -103,16 +100,14 @@ export const useFormUpdateProduct = () => {
   };
 
 
-
   const onSubmit = (e:FormEvent) => {
     e.preventDefault();
 
     const payload = buildPayload();
-    console.log(payload)
-    if (!payload || !id) return;
+    if (!payload) return;
 
     updateProductMutation.mutate(
-      { id, payload },
+      payload ,
       {
         onSuccess: () => {
           toast.add({ title: "Material actualizado", type: "success" });
@@ -134,14 +129,15 @@ export const useFormUpdateProduct = () => {
       },
     );
   };
-
+  
+  const queryIsLoading    = searchProductQuery.isPending;
+  const mutationIsPending = updateProductMutation.isPending
+  const notFound = !productId || (!queryIsLoading && !product);
+  
   const hasName = name.trim().length > 0;
   const canSubmit = hasName 
     && buildPayload() !== null 
-    && !updateProductMutation.isPending;
-
-  const isLoading = searchProductQuery.isPending;
-  const notFound = !productId || (!isLoading && !product);
+    && !mutationIsPending;
 
   return {
     unitOptions,
@@ -159,8 +155,8 @@ export const useFormUpdateProduct = () => {
     onSubmit,
     reset,
 
-    isLoading,
+    queryIsLoading,
     notFound,
-    isPending: updateProductMutation.isPending,
+    mutationIsPending
   };
 };

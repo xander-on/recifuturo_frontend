@@ -2,8 +2,8 @@ import { Dialog, DialogContent } from "@shadcn/components/ui/dialog";
 import { useSearchParams } from "react-router";
 import { CreateRecyclerForm } from "./CreateRecyclerForm";
 import { DeleteRecyclerForm } from "./DeleteRecyclerForm";
-// import { UpdateRecyclerForm } from "./UpdateRecyclerForm";
 import { ViewRecyclerForm } from "./ViewRecyclerForm";
+import { UpdateRecyclerForm } from "./UpdateRecyclerForm";
 
 const ACTIONS = ["view", "create", "edit", "delete"] as const;
 
@@ -30,7 +30,7 @@ export const ActionsRecyclerModal = () => {
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         {action === "create" && <CreateRecyclerForm />}
         {action === "view" && <ViewRecyclerForm />}
-        {/* {action === "edit" && <UpdateRecyclerForm recycler={recycler} onClose={onClose} />} */}
+        {action === "edit" && <UpdateRecyclerForm/>}
         {action === "delete" && <DeleteRecyclerForm />}
       </DialogContent>
     </Dialog>
